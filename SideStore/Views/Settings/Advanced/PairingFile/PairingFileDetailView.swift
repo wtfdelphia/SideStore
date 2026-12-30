@@ -287,8 +287,11 @@ struct PairingFileDetailView: View {
         }
 
         do {
-            try PairingFileManager.shared.savePairingFile(contents: editedContent, preferred: mode)
-            rawContent = editedContent
+            let saved = try PairingFileManager.shared.savePairingFile(contents: editedContent, preferred: mode)
+            // Echo back the filtered single-protocol content that was
+            // actually persisted (extra keys are dropped on save).
+            rawContent = saved.rawContent
+            editedContent = saved.rawContent
             UserDefaults.standard.setPairingFileEditSuppressed(true, forHash: currentSHA256)
             isEditing = false
         } catch {

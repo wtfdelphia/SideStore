@@ -78,9 +78,32 @@ public final class PairingFileManagementViewModel: ObservableObject {
     public func handleImportResult(_ result: Result<URL, Error>) {
         switch result {
         case .success(let url):
-            guard let (_, parsed) = try? PairingFileManager.shared.inspectPairingFile(from: url) else {
+            guard let (content, parsed) = try? PairingFileManager.shared.inspectPairingFile(from: url, preferred: targetImportMode) else {
+                // Inspecting for the target protocol failed. If the file is a
+                // valid single-protocol file for the other protocol, keep the
+                // existing mismatch flow; otherwise import directly (this
+                // also covers dual-protocol files when no target was chosen).
+                if let targetImportMode,
+                   let (_, otherParsed) = try? PairingFileManager.shared.inspectPairingFile(from: url),
+                   otherParsed.mode != targetImportMode {
+                    presentProtocolMismatchAlert(saved: targetImportMode, provided: otherParsed.mode, url: url)
+                    return
+                }
                 do {
                     try PairingFileManager.shared.importPairingFile(from: url, preferred: targetImportMode)
+                    targetImportMode = nil
+                    refresh()
+                } catch {
+                    activeAlert = .importError("Failed to import pairing file: \(error.localizedDescription)")
+                }
+                return
+            }
+
+            // Dual-protocol file (e.g. iloader export): both credential sets
+            // are saved, so there is no protocol mismatch to resolve.
+            if PairingFileManager.shared.availableProtocols(in: content).count > 1 {
+                do {
+                    try PairingFileManager.shared.importPairingFile(from: url, preferred: targetImportMode ?? parsed.mode)
                     targetImportMode = nil
                     refresh()
                 } catch {

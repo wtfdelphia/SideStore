@@ -214,7 +214,7 @@ extension PairingViewController {
         ) { [weak self] tempURL in
             guard let self = self else { return }
             guard let tempURL = tempURL,
-                  let (pairingString, _) = try? PairingFileManager.shared.inspectPairingFile(from: tempURL) else {
+                  let pairingContent = try? PairingFileManager.shared.readPairingFileContent(from: tempURL) else {
                 if let completion = self.completion {
                     completion(nil)
                 } else {
@@ -224,7 +224,8 @@ extension PairingViewController {
             }
 
             do {
-                try PairingFileManager.shared.savePairingFile(contents: pairingString)
+                let savedPairing = try PairingFileManager.shared.saveSplitPairingFile(contents: pairingContent)
+                let pairingString = savedPairing.rawContent
                 let activeURL = PairingFileManager.shared.pairingFileURL(for: PairingFileManager.shared.activeProtocol)
                 if let completion = self.completion {
                     completion(activeURL)
