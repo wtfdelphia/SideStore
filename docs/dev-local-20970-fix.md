@@ -25,7 +25,7 @@ SideStore 现在登录/刷新会连环撞四关，来源各不相同：
 
 以 SideSign PR #13 为基底（与 isideload 已验证修法同源，iloader 2.4.8 即此路），改动：
 
-1. `Constants.swift`：新增 `clientAppName = "Xcode"`、`clientBundleID = "com.apple.dt.Xcode"`、`fallbackSerialNumber = "C02000000000"`。
+1. `Constants.swift`：新增 `clientAppName = "Xcode"`、`clientBundleID = "com.apple.dt.Xcode"`、`fallbackSerialNumber = "C02000010000"（2027-01-01 轮换，见文末）`。
 2. `SideSignHeaders.swift`：GrandSlam 头结构加 clientAppName/clientBundleID 字段，Codable 向后兼容解码（旧存档缺字段时用默认值）。
 3. `Authentication.swift`：
    - 请求头加 `X-Apple-Client-App-Name`、`X-Apple-I-Client-Bundle-Id`、`X-Apple-App-Info`、`X-Xcode-Version`（#13 自带四头）；
@@ -115,3 +115,10 @@ IPA 下载：7567 HTTP 服务 `http://100.105.79.77:18080/<IPA文件名>`（构�
 - #13 被上游关闭锁定，dev-local 仅本地自用，不对外分发，不以此去上游提 issue。
 - 2026-12-29 fei 批准推送 fork dev-local；真机验证通过（devlocal2）。
 - 2026-12-29 fei 选 B：-29004 序列号覆盖为默认步骤，换身份高上限重试仅作最后手段；仍不加代码重试循环。密码类错误连续 3 次停。
+
+
+## 2027-01-01 序列号轮换（devlocal5）
+
+2027-01-01 约 03:20 UTC 起，苹果封禁旧序列号 `C02000000000`：带旧号的 GrandSlam 登录在验密码前回 -20970（siboot issue 43 对照实验；iloader v2.4.9、SideInstaller 2.7.4 已换新号）。devlocal5 起代码兜底序列号改为 `C02000010000`，且 `resolvedSerialNumber` 会把保存覆盖里的旧号也拦截替换为新号。
+
+手动迁移（装 devlocal5 前后均可）：Settings → User Customizations → Anisette Client Configuration，把序列号覆盖改成 `C02000010000` → Save Overrides → Reset adi.pb（勾 Keep header customizations，旧 adi 身份是按旧号 provision 的）→ 强退确认字段仍在 → 登录。登录成功后不要再 Reset adi.pb。密码连错 3 次停。
