@@ -88,7 +88,7 @@ IPA 下载：7567 HTTP 服务 `http://100.105.79.77:18080/<IPA文件名>`（构�
 
 1. Settings → User Customizations → On-Device Anisette 关，强退重开（on-device 当前 -45063/401 failing）。
 2. Settings → Anisette Servers：选 Mac 系服务器 `https://mac-ani.jkcoxson.com` 或 `https://new.ani.sidestore.io`（Android-ADI 服务器报 -29003，#1790）；底部 Enable Auto Rotation 关。
-3. **登录前默认步骤（序列号覆盖 + Client Info 一次改好）**：Settings → User Customizations → Anisette Client Configuration：顺序：Remote Server Sync **Fetch** → **Save as Overrides** → 填序列号 `C02000000000` 并把 Client Info 改成 `<MacBookPro13,3> <Mac OS X;26.6;25F84> <com.apple.AuthKit/1 (com.apple.akd/1.0)>` → **Save Overrides** → Reset adi.pb（勾 **Keep header customizations**）→ 强退重开确认两个字段还在 → 登录（苹果会再要一次验证码）。依据 SideInstaller README：身份生成时带序列号苹果接受第一个；dev-local 代码只在 GrandSlam 请求头兜底 X-Apple-I-SRL-NO，是否等价于生成时带序列号是推断，故手动覆盖作默认、代码兜底作辅助。**登录成功后不要再 Reset adi.pb**——被苹果接受的身份会被保留给后续登录，重置等于重新抽身份。
+3. **登录前默认步骤（序列号覆盖 + Client Info 一次改好）**：Settings → User Customizations → Anisette Client Configuration：顺序：Remote Server Sync **Fetch** → **Save as Overrides** → 填序列号 `C02000010000`（旧号 `C02000000000` 已于 2027-01-01 被苹果封禁，见文末轮换节）并把 Client Info 改成 `<MacBookPro13,3> <Mac OS X;26.6;25F84> <com.apple.AuthKit/1 (com.apple.akd/1.0)>` → **Save Overrides** → Reset adi.pb（勾 **Keep header customizations**）→ 强退重开确认两个字段还在 → 登录（苹果会再要一次验证码）。依据 SideInstaller README：身份生成时带序列号苹果接受第一个；dev-local 代码只在 GrandSlam 请求头兜底 X-Apple-I-SRL-NO，是否等价于生成时带序列号是推断，故手动覆盖作默认、代码兜底作辅助。**登录成功后不要再 Reset adi.pb**——被苹果接受的身份会被保留给后续登录，重置等于重新抽身份。
 
 ## 五、登录验收
 
